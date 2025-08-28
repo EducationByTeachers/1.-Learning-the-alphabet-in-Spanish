@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aprendiendo el alfabeto en Español</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family: Arial, sans-serif; background:#f8f9fa; text-align:center; margin:0; padding:20px;}
+  h1{color:#2c3e50; margin-bottom:20px;}
+  #alphabet-container{display:grid; grid-template-columns:repeat(5, 1fr); grid-gap:15px; max-width:600px; margin:0 auto;}
+  .letter-box{background:white; border:2px solid #ccc; border-radius:8px; padding:15px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:24px;}
+  .btn-sound{margin-top:10px; background:#4CAF50; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:16px;}
+  .btn-sound:hover{background:#45a049;}
+</style>
+</head>
+<body>
+
+<h1>   Learning the alphabet in Spanish - Practicing vocabulary</h1>
+
+<div id="alphabet-container"></div>
+
+<script>
+// Alfabeto y pronunciación
+const LETTERS = [..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"];
+const LETTER_SOUNDS = {
+  "A":"a","B":"bé","C":"ce","D":"dé","E":"é","F":"éfe","G":"gé","H":"hache","I":"í","J":"jota",
+  "K":"ká","L":"e le","M":"é me","N":"éne","Ñ":"é ñe","O":"ó","P":"pé","Q":"q","R":"erre","S":"ése",
+  "T":"té","U":"ú","V":"ú ve","W":"doble ú ve","X":"equis","Y":"ye","Z":"zeta"
+};
+
+// Inicializar voz en español
+let spanishVoice = null;
+function initSpanishVoice(){
+  const pick = ()=>{
+    const voices = speechSynthesis.getVoices() || [];
+    const es = voices.find(v=>/es[-_]/i.test(v.lang))||voices.find(v=>v.lang==="es-ES")||null;
+    spanishVoice = es||null;
+  };
+  pick();
+  if(!spanishVoice) window.speechSynthesis.onvoiceschanged = pick;
+}
+initSpanishVoice();
+
+// Generar alfabeto
+const container = document.getElementById("alphabet-container");
+LETTERS.forEach(letter=>{
+  const box = document.createElement("div");
+  box.className = "letter-box";
+  box.innerHTML = `<div>${letter}</div>`;
+  
+  const btn = document.createElement("button");
+  btn.className = "btn-sound";
+  btn.textContent = "Escuchar";
+  btn.addEventListener("click", ()=>speakLetter(letter));
+  
+  box.appendChild(btn);
+  container.appendChild(box);
+});
+
+// Función para pronunciar
+function speakLetter(letter){
+  const utter = new SpeechSynthesisUtterance(LETTER_SOUNDS[letter] || letter);
+  utter.lang = "es-ES";
+  if(spanishVoice) utter.voice = spanishVoice;
+  utter.rate = 0.9;
+  utter.pitch = 1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+</script>
+
+</body>
+</html>
